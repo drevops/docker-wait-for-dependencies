@@ -18,6 +18,15 @@
         "enabled": true,
         "automerge": true
     },
+    "customManagers": [
+        {
+            "customType": "regex",
+            "description": "Update images run with 'docker run' in workflows.",
+            "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+            "matchStrings": ["docker run .*? (?<depName>[\\w.-]+/[\\w.-]+):(?<currentValue>[\\w.-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"],
+            "datasourceTemplate": "docker"
+        }
+    ],
     "enabledManagers": [
         "custom.regex",
         "docker-compose",
