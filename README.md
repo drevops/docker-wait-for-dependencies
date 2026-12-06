@@ -15,9 +15,7 @@
 ![LICENSE](https://img.shields.io/github/license/drevops/docker-wait-for-dependencies)
 ![Renovate](https://img.shields.io/badge/renovate-enabled-green?logo=renovatebot)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/drevops/docker-wait-for-dependencies/badge)](https://scorecard.dev/viewer/?uri=github.com/drevops/docker-wait-for-dependencies)
-<!-- To show the OpenSSF Best Practices badge, register the project at https://www.bestpractices.dev, replace PROJECT_ID with its ID and move the badge out of this comment.
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/PROJECT_ID/badge)](https://www.bestpractices.dev/projects/PROJECT_ID)
--->
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17539/badge)](https://www.bestpractices.dev/projects/17539)
 
 [![Docker Pulls](https://img.shields.io/docker/pulls/drevops/docker-wait-for-dependencies?logo=docker)](https://hub.docker.com/r/drevops/docker-wait-for-dependencies)
 ![amd64](https://img.shields.io/badge/arch-linux%2Famd64-brightgreen)
@@ -174,7 +172,7 @@ The attempt after the last sleep always gets at least 1 second, so a target can 
 
 ## Contributing
 
-[`CONTRIBUTING.md`](CONTRIBUTING.md) covers local development setup and the linting and testing commands. [`RELEASING.md`](RELEASING.md) lists the steps to release a version.
+To report a bug or request a feature, open an issue in the [issue tracker](https://github.com/drevops/docker-wait-for-dependencies/issues). [`CONTRIBUTING.md`](CONTRIBUTING.md) covers local development setup and the linting and testing commands. [`RELEASING.md`](RELEASING.md) lists the steps to release a version.
 
 ## Security
 
