@@ -28,12 +28,21 @@ Follow these rules for every pull request:
 
 - Open the pull request against `main`.
 - Add tests with every feature and every bug fix. A test for a bug fix fails without the fix.
-- Make every check on the pull request pass. The `main` branch ruleset blocks the merge until they do.
+- Follow the coding standard that `npm run lint` checks: ShellCheck and shfmt with 2-space indents for shell scripts, and hadolint for the `Dockerfile`.
+- Make every required check on the pull request pass. The `main` branch ruleset blocks the merge until they do.
 
-The checks come from these workflows:
+The `main` branch ruleset requires these checks:
 
-- `Test`, which runs the checks from [Linting and testing](#linting-and-testing) and builds the image
-- `Audit`, which scans the workflows with CodeQL
+| Check | Workflow | What it does |
+|---|---|---|
+| `test` | `Test` | Runs the checks from [Linting and testing](#linting-and-testing) and builds the image |
+| `push-canary-to-registry` | `Test` | Pushes the `canary` image; skipped on pull requests |
+| `Audit` | `Audit` | Scores the repository with OpenSSF Scorecard; skipped on pull requests |
+| `Security` | `Audit` | Scans the workflows with CodeQL, and `entrypoint.sh` and the `Dockerfile` with Semgrep |
+| `CodeQL` | None | Reports the CodeQL code scanning results |
+| `codecov/patch`, `codecov/project` | None | Reports the code coverage from Codecov |
+
+On a pull request from a fork, the Codecov checks don't report, so a maintainer merges it.
 
 To report a security issue, follow [`SECURITY.md`](SECURITY.md) instead of opening a pull request.
 
