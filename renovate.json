@@ -3,18 +3,33 @@
         "config:recommended",
         "customManagers:githubActionsVersions"
     ],
+    "automerge": true,
+    "rangeStrategy": "bump",
     "dependencyDashboard": {
         "enabled": true
     },
-    "automerge": true,
+    "pinDigests": true,
     "branchPrefix": "deps/",
     "configMigration": true,
-    "pinDigests": true,
+    "minimumReleaseAge": "7 days",
+    "minimumReleaseAgePackageManagerSync": true,
+    "internalChecksFilter": "strict",
+    "lockFileMaintenance": {
+        "enabled": true,
+        "automerge": true
+    },
     "enabledManagers": [
         "custom.regex",
         "docker-compose",
         "dockerfile",
         "github-actions",
         "npm"
+    ],
+    "packageRules": [
+        {
+            "matchPackageNames": ["*"],
+            "groupName": "all dependencies",
+            "groupSlug": "all"
+        }
     ]
 }
