@@ -98,14 +98,21 @@ teardown() {
   popd >/dev/null || exit 1
 }
 
-@test "compose: shell commands run as an unprivileged user" {
+@test "compose: shell commands run as an unprivileged user in a writable directory" {
   pushd "${FIXTURES_DIR}" >/dev/null || exit 1
 
-  step "Run a command that succeeds only for a non-root user."
   # shellcheck disable=SC2016
-  run docker compose -f docker-compose.cmd.yml run --rm --build --no-deps -e TIMEOUT_LENGTH=3 wait-for-dependencies 'test "$(id -u)" -ne 0'
+  local cmd='test "$(id -u)" -ne 0'
+
+  step "Run a command that succeeds only for a non-root user."
+  run docker compose -f docker-compose.cmd.yml run --rm --build --no-deps -e TIMEOUT_LENGTH=3 wait-for-dependencies "${cmd}"
   assert_success
-  assert_output_contains '✓ Ready (cmd): test "$(id -u)" -ne 0'
+  assert_output_contains "✓ Ready (cmd): ${cmd}"
+
+  step "Run a command that writes to the working directory, as 'wget' does."
+  run docker compose -f docker-compose.cmd.yml run --rm --no-deps -e TIMEOUT_LENGTH=3 wait-for-dependencies "touch workdir-check"
+  assert_success
+  assert_output_contains "✓ Ready (cmd): touch workdir-check"
 
   popd >/dev/null || exit 1
 }

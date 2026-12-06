@@ -5,10 +5,14 @@ LABEL org.opencontainers.image.authors="Alex Skrypnyk <alex@drevops.com>" \
       org.opencontainers.image.source="https://github.com/drevops/docker-wait-for-dependencies"
 
 RUN apk add --no-cache bash curl && \
-    adduser -D -u 10001 wait
+    addgroup -g 10001 wait && \
+    adduser -D -u 10001 -G wait wait
 
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 
-USER wait
+# Kubernetes 'runAsNonRoot' can only verify a numeric user.
+USER 10001:10001
+
+WORKDIR /home/wait
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
