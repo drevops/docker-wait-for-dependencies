@@ -21,7 +21,7 @@ The project creates a minimal Alpine Linux Docker image (`drevops/docker-wait-fo
   - `wait_probe()` function: Shared poll loop that retries a probe through `run_probe()`, capping each attempt at the time left, until it succeeds or `TIMEOUT_LENGTH` passes, with a "still waiting" notice at most once every 10s
   - `wait_tcp()` function: Checks TCP connectivity with `nc -z` through `wait_probe()`
   - `wait_cmd()` function: Runs a shell command health check with `bash -c` through `wait_probe()`
-- **`Dockerfile`**: Minimal Alpine base with bash and curl
+- **`Dockerfile`**: Minimal Alpine base with bash and curl, running as the unprivileged `wait` user (UID and GID `10001`) in `/home/wait`
 - **Test fixtures**: Docker Compose files for TCP (`docker-compose.tcp.yml`) and command-based (`docker-compose.cmd.yml`) testing
 
 ### Environment Variables
@@ -45,7 +45,7 @@ npm run test-coverage   # Run unit tests under kcov, writing .coverage-html (wha
 npm run test-functional # Run functional tests with Docker Compose (tests/functional.bats)
 ```
 
-Unit tests cover `is_host_port()` validation, `run_probe()` exit statuses, probes stopped at the timeout along with their child processes, `wait_tcp()` and `wait_cmd()` with mocked `nc` and `date`, and the entrypoint's exit codes and summary, using data providers where cases repeat. Leak checks run the call inside `$(...)` with FD 4 duplicated onto the capture, so the substitution only returns once every probe process has exited. Functional tests use Docker Compose to verify real TCP and command-based waiting scenarios, including a command still running at the timeout and a port written with a leading zero.
+Unit tests cover `is_host_port()` validation, `run_probe()` exit statuses, probes stopped at the timeout along with their child processes, `wait_tcp()` and `wait_cmd()` with mocked `nc` and `date`, and the entrypoint's exit codes and summary, using data providers where cases repeat. A generated-input test checks `is_host_port()` against 500 random targets and prints its seed on failure. Set `TEST_HOST_PORT_SEED` to that seed to rerun the same targets on the same Bash version. Leak checks run the call inside `$(...)` with FD 4 duplicated onto the capture, so the substitution only returns once every probe process has exited. Functional tests use Docker Compose to verify real TCP and command-based waiting scenarios, including a command still running at the timeout, a command that checks it runs as a non-root user and a port written with a leading zero.
 
 ### Test Framework
 - **BATS** (Bash Automated Testing System) with `@drevops/bats-helpers` library
@@ -61,8 +61,9 @@ Unit tests cover `is_host_port()` validation, `run_probe()` exit statuses, probe
 - The `main` ruleset requires the `test` check, which is the job id; don't rename the job or give it a `name:` key without updating the ruleset in the same change
 - Every workflow starts from `permissions: {}` and grants each job only what it needs; give any new job its own `permissions` block
 - Every action is pinned to a commit SHA and every `actions/checkout` step sets `persist-credentials: false`
-- npm installs run with `--ignore-scripts`
-- `audit.yml` runs OpenSSF Scorecard on pushes to `main`, weekly and on branch protection changes, and CodeQL on the workflows (`actions` language) on pull requests too; results appear under **Security > Code scanning**
+- npm installs run with `--ignore-scripts`, and `.npmrc` sets `ignore-scripts=true` for local installs
+- `audit.yml` runs OpenSSF Scorecard on pushes to `main`, weekly and on branch protection changes. Its `Security` job also runs on pull requests: CodeQL on the workflows (`actions` language), then Semgrep (`r/bash` and `p/dockerfile` rules) from a digest-pinned image, which fails the job on any finding. Results appear under **Security > Code scanning**
+- A `customManagers` regex in `renovate.json` updates images run with `docker run` in workflows, such as Semgrep
 - Renovate waits 7 days before offering a new version and groups minor and patch updates into 1 automerged pull request and major updates into another
 
 ## Container Usage Patterns
@@ -85,6 +86,7 @@ wait-for-dependencies:
 - `test.yml` pushes the `canary` image after tests pass on `main`
 - The `DOCKER_IMAGE` repository variable overrides the image name for both the release and the canary push; it defaults to `drevops/docker-wait-for-dependencies`
 - Versioning follows CalVer `YY.M.patch`, for example `26.10.0`
+- The `tags` repository ruleset blocks creating, updating and deleting tags for everyone except the maintain and admin roles, so only they can publish a release
 
 ## Updating from the template
 

@@ -77,3 +77,15 @@ jobs:
       - name: Scan code for vulnerabilities with CodeQL
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
 
+      # CodeQL has no Bash or Dockerfile support.
+      - name: Scan shell scripts and Dockerfile for vulnerabilities with Semgrep
+        run: docker run --rm -v "${GITHUB_WORKSPACE}:/src" -w /src semgrep/semgrep:1.188.0@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8 semgrep scan --config r/bash --config p/dockerfile --metrics=off --error --sarif --output semgrep.sarif
+
+      # '--error' fails the scan on a finding, so the upload runs after a failure too.
+      - name: Upload the Semgrep results to code scanning
+        if: ${{ !cancelled() && hashFiles('semgrep.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+

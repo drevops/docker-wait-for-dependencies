@@ -65,7 +65,7 @@ Pass 1 or more targets as the container's command. The container checks them in 
 
 A target counts as `host:port` only when it has exactly 1 colon, a host made of letters, digits, `.`, `_` and `-`, and a port from `1` to `65535`. Anything else runs as a shell command, so a bare URL such as `http://api:8080/health` never succeeds: wrap it in `curl -f` instead.
 
-Shell commands run inside the wait-for-dependencies container, not in the service they check. The image is Alpine Linux with `bash` and `curl` added, so commands can use those as well as BusyBox tools such as `nc` and `wget`. The container discards a command's own output, so the logs show only the container's status lines, plus the `set -x` trace when `DEBUG` is `1`.
+Shell commands run inside the wait-for-dependencies container, not in the service they check. The image is Alpine Linux with `bash` and `curl` added, so commands can use those as well as BusyBox tools such as `nc` and `wget`. Commands run as the unprivileged `wait` user (UID `10001`) in `/home/wait`. To run them as `root`, set `user: root` on the `wait-for-dependencies` service. Use `root` for a command that installs packages with `apk add`, and switch to `USER root` before `RUN apk add` in an image built on this one. The container discards a command's own output, so the logs show only the container's status lines, plus the `set -x` trace when `DEBUG` is `1`.
 
 ### TCP connectivity
 
@@ -177,6 +177,8 @@ The attempt after the last sleep always gets at least 1 second, so a target can 
 [`CONTRIBUTING.md`](CONTRIBUTING.md) covers local development setup and the linting and testing commands. [`RELEASING.md`](RELEASING.md) lists the steps to release a version.
 
 ## Security
+
+The container runs every target that isn't `host:port` as a shell command with `bash -c`. Anyone who sets the container's command can run code in the container, so write targets in your own Compose file and keep untrusted input out of them.
 
 To report a vulnerability privately, follow [`SECURITY.md`](SECURITY.md). It also lists the versions that get security fixes and shows how to verify a release image.
 
