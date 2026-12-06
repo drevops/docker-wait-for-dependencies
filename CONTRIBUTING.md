@@ -38,11 +38,11 @@ The `main` branch ruleset requires these checks:
 | `test` | `Test` | Runs the checks from [Linting and testing](#linting-and-testing) and builds the image |
 | `push-canary-to-registry` | `Test` | Pushes the `canary` image; skipped on pull requests |
 | `Audit` | `Audit` | Scores the repository with OpenSSF Scorecard; skipped on pull requests |
-| `Security` | `Audit` | Scans the workflows with CodeQL, and `entrypoint.sh` and the `Dockerfile` with Semgrep |
+| `Security` | `Audit` | Scans the workflows with CodeQL, and `entrypoint.sh`, the `Dockerfile` and the YAML files with Semgrep |
 | `CodeQL` | None | Reports the CodeQL code scanning results |
 | `codecov/patch`, `codecov/project` | None | Reports the code coverage from Codecov |
 
-On a pull request from a fork, the Codecov checks don't report, so a maintainer merges it.
+On a pull request from a fork, the Codecov checks don't report, so a repository admin merges it.
 
 To report a security issue, follow [`SECURITY.md`](SECURITY.md) instead of opening a pull request.
 
