@@ -21,7 +21,7 @@ The project creates a minimal Alpine Linux Docker image (`drevops/docker-wait-fo
   - `wait_probe()` function: Shared poll loop that retries a probe through `run_probe()`, capping each attempt at the time left, until it succeeds or `TIMEOUT_LENGTH` passes, with a "still waiting" notice at most once every 10s
   - `wait_tcp()` function: Checks TCP connectivity with `nc -z` through `wait_probe()`
   - `wait_cmd()` function: Runs a shell command health check with `bash -c` through `wait_probe()`
-- **`Dockerfile`**: Minimal Alpine base with bash and curl, running as the unprivileged `wait` user (UID `10001`)
+- **`Dockerfile`**: Minimal Alpine base with bash and curl, running as the unprivileged `wait` user (UID and GID `10001`) in `/home/wait`
 - **Test fixtures**: Docker Compose files for TCP (`docker-compose.tcp.yml`) and command-based (`docker-compose.cmd.yml`) testing
 
 ### Environment Variables
@@ -86,6 +86,7 @@ wait-for-dependencies:
 - `test.yml` pushes the `canary` image after tests pass on `main`
 - The `DOCKER_IMAGE` repository variable overrides the image name for both the release and the canary push; it defaults to `drevops/docker-wait-for-dependencies`
 - Versioning follows CalVer `YY.M.patch`, for example `26.10.0`
+- The `tags` repository ruleset blocks creating, updating and deleting tags for everyone except the maintain and admin roles, so only they can publish a release
 
 ## Updating from the template
 
