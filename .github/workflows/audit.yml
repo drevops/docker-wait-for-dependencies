@@ -83,7 +83,7 @@ jobs:
 
       # '--error' fails the scan on a finding, so the upload runs after a failure too.
       - name: Upload the Semgrep results to code scanning
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && hashFiles('semgrep.sarif') != '' }}
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           sarif_file: semgrep.sarif
