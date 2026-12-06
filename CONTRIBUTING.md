@@ -1,13 +1,13 @@
 # Contributing
 
-Thank you for considering a contribution to this project. This guide covers setting up a local environment, running the linting and tests, and how releases and dependency updates work.
+Thank you for considering a contribution to this project. This guide covers setting up a local environment, running the linting and tests, submitting a change and how dependency updates work. To release a version, follow [`RELEASING.md`](RELEASING.md).
 
 ## Local setup
 
 You'll need Node.js, Docker, [ShellCheck](https://www.shellcheck.net/) and [shfmt](https://github.com/mvdan/sh) to lint and test, plus [kcov](https://github.com/SimonKagstrom/kcov) for code coverage. Install the test dependencies, including [Bats](https://github.com/bats-core/bats-core):
 
 ```bash
-npm ci
+npm ci --ignore-scripts
 ```
 
 ## Linting and testing
@@ -22,16 +22,41 @@ npm run test-functional # Run end-to-end tests with Docker
 
 `npm run lint` runs hadolint in a container, and `npm run test-functional` builds the image and starts test stacks with Docker Compose, so both need Docker running. kcov doesn't report bash coverage reliably on macOS, so treat the coverage report from CI as the reference.
 
-The `test` workflow runs the same linting and tests on every pull request to `main`.
+## Submit a change
 
-## Releasing
+Follow these rules for every pull request:
 
-Releases are scheduled to occur at a minimum of once per month.
+- Open the pull request against `main`.
+- Add tests with every feature and every bug fix. A test for a bug fix fails without the fix.
+- Make every check on the pull request pass. The `main` branch ruleset blocks the merge until they do.
 
-Every push to `main` updates a draft release named after the current year and month, for example `26.10.0`. Publishing the release creates its tag, which builds the image for `linux/amd64` and `linux/arm64` and pushes it to Docker Hub as both the version tag and `latest`. Every push to `main` that passes the tests also pushes the `canary` image.
+The checks come from these workflows:
 
-Versions follow [CalVer](https://calver.org/), as described in the [README](README.md#installation).
+- `Test`, which runs the checks from [Linting and testing](#linting-and-testing) and builds the image
+- `Audit`, which scans the workflows with CodeQL
+
+To report a security issue, follow [`SECURITY.md`](SECURITY.md) instead of opening a pull request.
 
 ## Dependency updates
 
-Renovate opens a pull request for each dependency update and merges it automatically once CI passes. The change then ships in the `canary` image.
+Renovate offers a dependency version only after it has been published for 7 days. It groups minor and patch updates into 1 pull request and major updates into another, then merges each automatically after CI passes. The change then ships in the `canary` image.
+
+## Maintain the project
+
+Only the project's maintainers need the steps in this section.
+
+### Update from the template
+
+To pull the latest infrastructure from the [Scaffold](https://getscaffold.dev/) template into this project, ask Claude Code to "update scaffold". Claude Code follows the instructions in [`CLAUDE.md`](CLAUDE.md).
+
+### Configure the GitHub repository
+
+To apply the Scaffold repository settings, labels, security settings and rulesets to this project's GitHub repository, run the following command in the project's root directory:
+
+```bash
+curl -fsSL https://getscaffold.dev/install.sh | bash -s -- github
+```
+
+Add `--dry-run` to print the changes without making them. The command needs [GitHub CLI](https://cli.github.com) and a GitHub token in `SCAFFOLD_GITHUB_TOKEN`. The [GitHub repository setup](https://getscaffold.dev/github) page lists the permissions the token needs.
+
+After the repository is configured, follow [Harden your project](https://getscaffold.dev/harden) for the security steps that only the project's owner can take, such as earning the OpenSSF Best Practices badge.

@@ -58,6 +58,12 @@ Unit tests cover `is_host_port()` validation, `run_probe()` exit statuses, probe
 - The `SHFMT_OPTS` passed to `luizm/action-sh-checker` must match the `shfmt` flags in the `lint` and `lint-fix` scripts in `package.json`, so CI and `npm run lint` check formatting the same way
 - It installs Node.js 24 with `actions/setup-node` and builds kcov from source outside the workspace, since no action installs kcov
 - `KCOV_VERSION` sits in the kcov step's `env` under a `# renovate:` comment, so Renovate bumps it through the `customManagers:githubActionsVersions` preset
+- The `main` ruleset requires the `test` check, which is the job id; don't rename the job or give it a `name:` key without updating the ruleset in the same change
+- Every workflow starts from `permissions: {}` and grants each job only what it needs; give any new job its own `permissions` block
+- Every action is pinned to a commit SHA and every `actions/checkout` step sets `persist-credentials: false`
+- npm installs run with `--ignore-scripts`
+- `audit.yml` runs OpenSSF Scorecard on pushes to `main`, weekly and on branch protection changes, and CodeQL on the workflows (`actions` language) on pull requests too; results appear under **Security > Code scanning**
+- Renovate waits 7 days before offering a new version and groups minor and patch updates into 1 automerged pull request and major updates into another
 
 ## Container Usage Patterns
 
@@ -72,7 +78,40 @@ wait-for-dependencies:
 
 ## Release Process
 
-- `draft-release-notes.yml` drafts the next release on every push to `main`; the `RELEASE_VERSION_SCHEME` repository variable is `calver`, so drafts are named `YY.M.0`
-- `release-docker.yml` builds and pushes the image for `linux/amd64` and `linux/arm64` on every tag push
+`RELEASING.md` describes how to release the project. When asked to release a version, follow it. Update it in the same change as any release workflow.
+
+- `draft-release-notes.yml` drafts the next release on every push to `main`; the `RELEASE_VERSION_SCHEME` repository variable is `calver`, so drafts are named `YY.M.N`, where `N` is 1 more than the highest patch tagged this month, or `0`
+- `release-docker.yml` runs on a bare version tag (`26.10.0` or `26.10.0-rc.1`) and stops unless the tagged commit is on `main`. It builds and pushes the image for `linux/amd64` and `linux/arm64` with `provenance: mode=max` and an SBOM, then signs a build provenance attestation for the pushed digest
 - `test.yml` pushes the `canary` image after tests pass on `main`
-- Versioning follows CalVer `YY.M.patch` (e.g., `26.10.0`)
+- The `DOCKER_IMAGE` repository variable overrides the image name for both the release and the canary push; it defaults to `drevops/docker-wait-for-dependencies`
+- Versioning follows CalVer `YY.M.patch`, for example `26.10.0`
+
+## Updating from the template
+
+This project was generated from the [Scaffold](https://getscaffold.dev) template and can pull the template's latest infrastructure at any time. When asked to "update scaffold", fetch the updater skill into the git-ignored `.claude/skills/` directory, then invoke it:
+
+1. Create the target directory:
+
+   ```bash
+   mkdir -p .claude/skills/update-consumer-scaffold
+   ```
+
+2. Download the skill:
+
+   ```bash
+   curl -sSL https://raw.githubusercontent.com/AlexSkrypnyk/scaffold/main/.scaffold/skills/update-consumer-scaffold/SKILL.md -o .claude/skills/update-consumer-scaffold/SKILL.md
+   ```
+
+3. Invoke the `update-consumer-scaffold` skill and follow its steps.
+
+This project has diverged from the Scaffold layout (1 combined `test.yml`, BATS tests under `tests/`, a root `package.json`). Generate a fresh Scaffold project in a scratch directory with matching options and port its changes by hand instead of cleaning the project root. Don't add Scaffold's `update-dependencies.yml`.
+
+## Configure the GitHub repository
+
+When asked to configure the project's GitHub repository (settings, labels, security settings or rulesets), run the following command in the project root:
+
+```bash
+curl -fsSL https://getscaffold.dev/install.sh | bash -s -- github
+```
+
+It needs GitHub CLI (`gh`) and a token in `SCAFFOLD_GITHUB_TOKEN`; it never uses the logged-in `gh` account. Add `--dry-run` to print the changes without making them. Keep release immutability on: the image and its attestation go to Docker Hub, and the GitHub release carries no assets.
