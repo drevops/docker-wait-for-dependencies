@@ -107,7 +107,7 @@ load _loader
 
     port=$(((RANDOM * 2 + RANDOM % 2) % 65535 + 1))
     zeros=$((RANDOM % (6 - ${#port})))
-    digits="$(printf '%0*d' "$((${#port} + zeros))" "${port}")"
+    printf -v digits '%0*d' "$((${#port} + zeros))" "${port}"
     kind=$((RANDOM % 7))
     expected="failure"
 
@@ -131,7 +131,7 @@ load _loader
         target="http://${host}:${digits}"
         ;;
       5)
-        target="${host}:$(printf '%0*d' "$((6 + RANDOM % 3))" "${port}")"
+        printf -v target '%s:%0*d' "${host}" "$((6 + RANDOM % 3))" "${port}"
         ;;
       6)
         position=$((RANDOM % (${#digits} + 1)))
