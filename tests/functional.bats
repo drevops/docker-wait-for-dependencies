@@ -98,6 +98,18 @@ teardown() {
   popd >/dev/null || exit 1
 }
 
+@test "compose: shell commands run as an unprivileged user" {
+  pushd "${FIXTURES_DIR}" >/dev/null || exit 1
+
+  step "Run a command that succeeds only for a non-root user."
+  # shellcheck disable=SC2016
+  run docker compose -f docker-compose.cmd.yml run --rm --build --no-deps -e TIMEOUT_LENGTH=3 wait-for-dependencies 'test "$(id -u)" -ne 0'
+  assert_success
+  assert_output_contains '✓ Ready (cmd): test "$(id -u)" -ne 0'
+
+  popd >/dev/null || exit 1
+}
+
 @test "compose: tcp target with a leading zero in the port" {
   pushd "${FIXTURES_DIR}" >/dev/null || exit 1
 
