@@ -39,7 +39,7 @@ To report a security issue, follow [`SECURITY.md`](SECURITY.md) instead of openi
 
 ## Dependency updates
 
-Renovate offers a dependency version only after it has been published for 7 days. It groups the updates into 1 pull request and merges it automatically after CI passes. The change then ships in the `canary` image.
+Renovate offers a dependency version only after it has been published for 7 days. It groups minor and patch updates into 1 pull request and major updates into another, then merges each automatically after CI passes. The change then ships in the `canary` image.
 
 ## Maintain the project
 

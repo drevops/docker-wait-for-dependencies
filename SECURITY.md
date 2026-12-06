@@ -36,4 +36,4 @@ Each release image carries a build provenance attestation, an SBOM and provenanc
 gh attestation verify oci://index.docker.io/drevops/docker-wait-for-dependencies:TAG --repo drevops/docker-wait-for-dependencies
 ```
 
-Replace `TAG` with a release tag, such as `26.10.0`. The `canary` image has no attestation.
+Replace `TAG` with a release tag, such as `26.10.0`. When the maintainers publish under another name through the `DOCKER_IMAGE` variable, use that name in place of `drevops/docker-wait-for-dependencies`. The `canary` image has no attestation.

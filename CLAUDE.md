@@ -63,7 +63,7 @@ Unit tests cover `is_host_port()` validation, `run_probe()` exit statuses, probe
 - Every action is pinned to a commit SHA and every `actions/checkout` step sets `persist-credentials: false`
 - npm installs run with `--ignore-scripts`
 - `audit.yml` runs OpenSSF Scorecard on pushes to `main`, weekly and on branch protection changes, and CodeQL on the workflows (`actions` language) on pull requests too; results appear under **Security > Code scanning**
-- Renovate waits 7 days before offering a new version and groups every update into 1 automerged pull request
+- Renovate waits 7 days before offering a new version and groups minor and patch updates into 1 automerged pull request and major updates into another
 
 ## Container Usage Patterns
 

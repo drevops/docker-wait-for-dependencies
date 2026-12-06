@@ -20,7 +20,7 @@ To add the Docker Hub secrets that `Release Docker` and the canary push sign in 
 2. On the **Secrets** tab, add a `DOCKER_USER` secret with your Docker Hub username.
 3. Add a `DOCKER_PASS` secret with a Docker Hub access token. Use an access token, not the account password.
 
-To publish to another image name, set the `DOCKER_IMAGE` repository variable on the **Variables** tab of the same page.
+To publish to another image name, set the `DOCKER_IMAGE` repository variable on the **Variables** tab of the same page. Use that name in place of `drevops/docker-wait-for-dependencies` in the checks in [Release a version](#release-a-version).
 
 ## Release a version
 
