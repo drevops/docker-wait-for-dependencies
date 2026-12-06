@@ -87,6 +87,74 @@ load _loader
   dataprovider_run "dataprovider_run_callback" 2 assert_output
 }
 
+@test "is_host_port: generated valid and invalid targets" {
+  local seed="${TEST_HOST_PORT_SEED:-${SRANDOM:-${RANDOM}}}"
+  local host_chars="ABCXYZabcxyz0189._-"
+  local bad_chars=(" " "/" ":" "@" "#" "%" "+" "=" "&" "?")
+  local i length host port digits zeros kind target expected actual position bad
+  local failures=()
+
+  # Seeding RANDOM makes the sequence repeatable for a given seed.
+  RANDOM="${seed}"
+
+  for ((i = 0; i < 500; i++)); do
+    host=""
+    length=$((RANDOM % 12 + 1))
+
+    while ((${#host} < length)); do
+      host+="${host_chars:RANDOM%${#host_chars}:1}"
+    done
+
+    port=$(((RANDOM * 2 + RANDOM % 2) % 65535 + 1))
+    zeros=$((RANDOM % (6 - ${#port})))
+    digits="$(printf '%0*d' "$((${#port} + zeros))" "${port}")"
+    kind=$((RANDOM % 7))
+    expected="failure"
+
+    case "${kind}" in
+      0)
+        target="${host}:${digits}"
+        expected="success"
+        ;;
+      1)
+        target="${host}:$((RANDOM % 2 ? 0 : 65536 + RANDOM % 34464))"
+        ;;
+      2)
+        position=$((RANDOM % (${#host} + 1)))
+        bad="${bad_chars[RANDOM % ${#bad_chars[@]}]}"
+        target="${host:0:position}${bad}${host:position}:${digits}"
+        ;;
+      3)
+        target=":${digits}"
+        ;;
+      4)
+        target="http://${host}:${digits}"
+        ;;
+      5)
+        target="${host}:$(printf '%0*d' "$((6 + RANDOM % 3))" "${port}")"
+        ;;
+      6)
+        position=$((RANDOM % (${#digits} + 1)))
+        target="${host}:${digits:0:position}x${digits:position}"
+        ;;
+    esac
+
+    actual="failure"
+    if is_host_port "${target}"; then
+      actual="success"
+    fi
+
+    if [[ ${actual} != "${expected}" ]]; then
+      failures+=("'${target}' expected ${expected}, got ${actual}")
+    fi
+  done
+
+  if ((${#failures[@]} > 0)); then
+    printf '%s\n' "Seed: ${seed}" "${failures[@]}"
+    return 1
+  fi
+}
+
 @test "entrypoint: exits with usage when no arguments are provided" {
   run "${SUT_SCRIPT}"
   assert_failure
