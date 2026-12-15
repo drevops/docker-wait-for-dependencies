@@ -25,6 +25,14 @@
             "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
             "matchStrings": ["docker run .*? (?<depName>[\\w.-]+/[\\w.-]+):(?<currentValue>[\\w.-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"],
             "datasourceTemplate": "docker"
+        },
+        {
+            "customType": "regex",
+            "description": "Update kcov, which workflows build from source at a pinned commit.",
+            "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+            "matchStrings": ["KCOV_VERSION:\\s*(?<currentValue>v[\\w.-]+)\\s+KCOV_COMMIT:\\s*(?<currentDigest>[a-f0-9]{40})"],
+            "depNameTemplate": "SimonKagstrom/kcov",
+            "datasourceTemplate": "github-tags"
         }
     ],
     "enabledManagers": [

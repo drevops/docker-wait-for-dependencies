@@ -57,7 +57,7 @@ Unit tests cover `is_host_port()` validation, `run_probe()` exit statuses, probe
 - The `test` job in `test.yml` runs on a bare `ubuntu-latest` runner. It lints with `luizm/action-sh-checker` (ShellCheck and shfmt) and `hadolint/hadolint-action` instead of `npm run lint`, then runs the same `npm run test-coverage` and `npm run test-functional` scripts listed above
 - The `SHFMT_OPTS` passed to `luizm/action-sh-checker` must match the `shfmt` flags in the `lint` and `lint-fix` scripts in `package.json`, so CI and `npm run lint` check formatting the same way
 - It installs Node.js 24 with `actions/setup-node` and builds kcov from source outside the workspace, since no action installs kcov
-- `KCOV_VERSION` sits in the kcov step's `env` under a `# renovate:` comment, so Renovate bumps it through the `customManagers:githubActionsVersions` preset
+- The kcov step fetches the commit in `KCOV_COMMIT`, not the tag in `KCOV_VERSION`, because a tag can be moved. A `customManagers` regex in `renovate.json` updates both values together through the `github-tags` datasource, so keep `KCOV_COMMIT` on the line right after `KCOV_VERSION`
 - The `main` ruleset requires the `test` check, which is the job id; don't rename the job or give it a `name:` key without updating the ruleset in the same change
 - Every workflow starts from `permissions: {}` and grants each job only what it needs; give any new job its own `permissions` block
 - Every action is pinned to a commit SHA and every `actions/checkout` step sets `persist-credentials: false`
@@ -85,6 +85,7 @@ wait-for-dependencies:
 - `release-docker.yml` runs on a bare version tag (`26.10.0` or `26.10.0-rc.1`) and stops unless the tagged commit is on `main`. It builds the image for `linux/amd64` and `linux/arm64` with `provenance: mode=max` and an SBOM, and pushes it to Docker Hub and GHCR under 1 digest. It then signs a build provenance attestation for that digest in each registry
 - `test.yml` pushes the `canary` image to Docker Hub and GHCR after tests pass on `main`
 - Both jobs sign in to GHCR with `GITHUB_TOKEN` through a job-level `packages: write` permission, so GHCR needs no secret
+- Both jobs run in the `publish` environment, which holds `DOCKER_USER` and `DOCKER_PASS` and deploys only from `main` and `*.*.*` tags. Give any new job that pushes an image the same `environment:`
 - The `DOCKER_IMAGE` repository variable overrides the Docker Hub image name for both the release and the canary push; it defaults to `drevops/docker-wait-for-dependencies`
 - The GHCR image name is always `ghcr.io/<owner>/<repository>` in lowercase, because `GITHUB_TOKEN` can push only to packages of the repository owner
 - Versioning follows CalVer `YY.M.patch`, for example `26.10.0`
