@@ -41,7 +41,7 @@ What ships: `Dockerfile` and `entrypoint.sh`. Tests (`tests/`), lint config, `pa
 - input: the container command arguments, the `SLEEP_LENGTH`, `TIMEOUT_LENGTH`, `SUMMARY_ENABLED` and `DEBUG` environment variables, and the responses of probed services.
 - invariants:
   - I1 A target is `host:port` only when it has no `://`, space or `/`, exactly 1 colon, a host matching `^[A-Za-z0-9._-]+$` and a base-10 port from 1 to 65535. Enforced: `entrypoint.sh` `is_host_port`.
-  - I2 A `host:port` target runs `nc -z` with host and port as separate arguments and never through a shell. Enforced: `entrypoint.sh` `wait_tcp`.
+  - I2 A `host:port` target runs `nc -z --` with host and port as separate operands after the option separator, and never through a shell. Enforced: `entrypoint.sh` `wait_tcp`.
   - I3 Each probe attempt runs in its own process group and receives `SIGKILL` when its time is up, so a probe that traps `SIGTERM` cannot report ready. Enforced: `entrypoint.sh` `run_probe`, `stop_probe_after`.
   - I4 A target that times out exits the container with status 1 and skips later targets. Enforced: `entrypoint.sh` `main`, `wait_probe`.
 - sinks: `bash -c` in `wait_cmd`, `nc -z` in `wait_tcp`, `kill -KILL` on process groups in `run_probe`.
