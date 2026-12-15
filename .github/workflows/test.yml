@@ -65,8 +65,8 @@ jobs:
         env:
           # A tag can be moved, so the build uses the commit. Renovate updates
           # both values together.
-          KCOV_VERSION: v43
-          KCOV_COMMIT: a39874f938ce13f7a65f253120d1ec946b349ffe
+          KCOV_VERSION: v44
+          KCOV_COMMIT: d58aaa2e4d1e7448a138fb86504f21001d9294f6
 
       - name: Run unit tests with code coverage
         run: npm run test-coverage
@@ -88,7 +88,7 @@ jobs:
 
       - name: Upload coverage report to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
-        if: env.CODECOV_TOKEN != ''
+        if: env.CODECOV_TOKEN != '' && !github.event.pull_request.head.repo.fork
         with:
           directory: .coverage-html
           fail_ci_if_error: true
@@ -106,7 +106,7 @@ jobs:
     needs:
       - test
 
-    environment: publish
+    environment: canary
 
     permissions:
       contents: read

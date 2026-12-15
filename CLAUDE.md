@@ -63,8 +63,9 @@ Unit tests cover `is_host_port()` validation, `run_probe()` exit statuses, probe
 - Every action is pinned to a commit SHA and every `actions/checkout` step sets `persist-credentials: false`
 - npm installs run with `--ignore-scripts`, and `.npmrc` sets `ignore-scripts=true` for local installs
 - `audit.yml` runs OpenSSF Scorecard on pushes to `main`, weekly and on branch protection changes. Its `Security` job also runs on pull requests: CodeQL on the workflows (`actions` language), then Semgrep (`r/bash` and `p/dockerfile` rules) from a digest-pinned image, which fails the job on any finding. Results appear under **Security > Code scanning**
-- A `customManagers` regex in `renovate.json` updates images run with `docker run` in workflows, such as Semgrep
-- Renovate waits 7 days before offering a new version and groups minor and patch updates into 1 automerged pull request and major updates into another
+- A `customManagers` regex in `renovate.json` updates images run with `docker run` in workflows and in `package.json` scripts, such as Semgrep and hadolint
+- `.github/CODEOWNERS` requests the owner's review for every change under `.github/`
+- Renovate waits 3 days before offering a new version and groups minor and patch updates into 1 automerged pull request and major updates into another
 
 ## Container Usage Patterns
 
@@ -85,7 +86,7 @@ wait-for-dependencies:
 - `release-docker.yml` runs on a bare version tag (`26.10.0` or `26.10.0-rc.1`) and stops unless the tagged commit is on `main`. It builds the image for `linux/amd64` and `linux/arm64` with `provenance: mode=max` and an SBOM, and pushes it to Docker Hub and GHCR under 1 digest. It then signs a build provenance attestation for that digest in each registry
 - `test.yml` pushes the `canary` image to Docker Hub and GHCR after tests pass on `main`
 - Both jobs sign in to GHCR with `GITHUB_TOKEN` through a job-level `packages: write` permission, so GHCR needs no secret
-- Both jobs run in the `publish` environment, which holds `DOCKER_USER` and `DOCKER_PASS` and deploys only from `main` and `*.*.*` tags. Give any new job that pushes an image the same `environment:`
+- `DOCKER_USER` and `DOCKER_PASS` live only in 2 environments. The release job uses `release`, which only `*.*.*` tags can deploy to and a reviewer must approve. The canary job uses `canary`, which only `main` can deploy to. Give any new job that pushes an image the matching `environment:`
 - The `DOCKER_IMAGE` repository variable overrides the Docker Hub image name for both the release and the canary push; it defaults to `drevops/docker-wait-for-dependencies`
 - The GHCR image name is always `ghcr.io/<owner>/<repository>` in lowercase, because `GITHUB_TOKEN` can push only to packages of the repository owner
 - Versioning follows CalVer `YY.M.patch`, for example `26.10.0`
@@ -101,13 +102,19 @@ This project was generated from the [Scaffold](https://getscaffold.dev) template
    mkdir -p .claude/skills/update-consumer-scaffold
    ```
 
-2. Download the skill:
+2. Find the tag of the latest template release:
 
    ```bash
-   curl -sSL https://raw.githubusercontent.com/AlexSkrypnyk/scaffold/main/.scaffold/skills/update-consumer-scaffold/SKILL.md -o .claude/skills/update-consumer-scaffold/SKILL.md
+   gh release view --repo AlexSkrypnyk/scaffold --json tagName --jq .tagName
    ```
 
-3. Invoke the `update-consumer-scaffold` skill and follow its steps.
+3. Download the skill of that release, with `TAG` replaced by the tag from step 2. A published release can't change, so the skill is the one that release shipped:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/AlexSkrypnyk/scaffold/refs/tags/TAG/.scaffold/skills/update-consumer-scaffold/SKILL.md -o .claude/skills/update-consumer-scaffold/SKILL.md
+   ```
+
+4. Invoke the `update-consumer-scaffold` skill and follow its steps.
 
 This project has diverged from the Scaffold layout (1 combined `test.yml`, BATS tests under `tests/`, a root `package.json`). Generate a fresh Scaffold project in a scratch directory with matching options and port its changes by hand instead of cleaning the project root. Don't add Scaffold's `update-dependencies.yml`.
 
