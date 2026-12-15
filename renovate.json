@@ -11,7 +11,7 @@
     "pinDigests": true,
     "branchPrefix": "deps/",
     "configMigration": true,
-    "minimumReleaseAge": "7 days",
+    "minimumReleaseAge": "3 days",
     "minimumReleaseAgePackageManagerSync": true,
     "internalChecksFilter": "strict",
     "lockFileMaintenance": {
@@ -21,8 +21,8 @@
     "customManagers": [
         {
             "customType": "regex",
-            "description": "Update images run with 'docker run' in workflows.",
-            "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+            "description": "Update images run with 'docker run' in workflows and npm scripts.",
+            "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/", "/^package\\.json$/"],
             "matchStrings": ["docker run .*? (?<depName>[\\w.-]+/[\\w.-]+):(?<currentValue>[\\w.-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"],
             "datasourceTemplate": "docker"
         },

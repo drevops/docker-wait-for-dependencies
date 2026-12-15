@@ -19,13 +19,32 @@ Both copies share 1 digest. Each image carries provenance metadata, an SBOM and 
 
 Separately, every push to `main` that passes the `Test` workflow pushes the `canary` image to both registries.
 
-`Release Docker` and the canary push run in the `publish` environment and sign in to Docker Hub with its secrets. The environment's deployment rules keep those secrets from workflows on other branches. To set up the `publish` environment:
+`Release Docker` and the canary push sign in to Docker Hub with the `DOCKER_USER` and `DOCKER_PASS` secrets. Each job reads them from its own environment:
 
-1. In the repository, open **Settings > Environments** and click **New environment**. Name it `publish` and click **Configure environment**.
-2. Under **Deployment branches and tags**, select **Selected branches and tags**. Add a branch rule for `main` and a tag rule for `*.*.*`.
-3. Under **Environment secrets**, add a `DOCKER_USER` secret with your Docker Hub username.
-4. Add a `DOCKER_PASS` secret with a Docker Hub access token. Use an access token, not the account password.
-5. Open **Settings > Secrets and variables > Actions**. On the **Secrets** tab, delete any repository secrets named `DOCKER_USER` or `DOCKER_PASS`, because every branch can read a repository secret.
+- `Release Docker` uses `release`. Only version tags can deploy to it, and the job waits until a required reviewer approves it.
+- The canary push uses `canary`. Only `main` can deploy to it.
+
+A workflow on a pull request or another branch can't read these secrets, so it can't push an image under the project's name. To set up both environments:
+
+1. In the project's root directory, run the Scaffold GitHub setup. It needs [GitHub CLI](https://cli.github.com) and a GitHub token in `SCAFFOLD_GITHUB_TOKEN`:
+
+   ```bash
+   curl -fsSL https://getscaffold.dev/install.sh | bash -s -- github --no-github-labels-prune
+   ```
+
+   The command creates the `release` environment with a `*.*.*` tag rule and makes the token's user its reviewer. To pick the reviewers, add `--github-release-reviewers=LOGIN1,LOGIN2`. Confirm that the output has a `Release environment: created`, `updated` or `unchanged` line.
+2. Open **Settings > Environments > release**. Confirm that **Required reviewers** lists at least 1 maintainer and that `*.*.*` is the only deployment rule.
+3. On **Settings > Environments**, click **New environment**. Name it `canary` and click **Configure environment**. Under **Deployment branches and tags**, select **Selected branches and tags** and add a branch rule for `main`. Create it by hand, because the command in step 1 creates `canary` only for Scaffold's `test-docker.yml` workflow.
+4. Store your Docker Hub username and a Docker Hub access token in both environments. Use an access token, not the account password. Each command prompts for its value:
+
+   ```bash
+   gh secret set DOCKER_USER --env release --repo drevops/docker-wait-for-dependencies
+   gh secret set DOCKER_PASS --env release --repo drevops/docker-wait-for-dependencies
+   gh secret set DOCKER_USER --env canary --repo drevops/docker-wait-for-dependencies
+   gh secret set DOCKER_PASS --env canary --repo drevops/docker-wait-for-dependencies
+   ```
+
+5. Delete every other copy of `DOCKER_USER` and `DOCKER_PASS`, as repository secrets or in another environment. A job that uses an environment also reads repository secrets, so the deployment rules protect the credentials only after the other copies are gone.
 
 To publish to another Docker Hub image name, set the `DOCKER_IMAGE` repository variable on the **Variables** tab of **Settings > Secrets and variables > Actions**. Use that name, without a `docker.io/` or `index.docker.io/` prefix, in place of `drevops/docker-wait-for-dependencies` in the Docker Hub checks in [Release a version](#release-a-version).
 
@@ -46,7 +65,7 @@ To release a version:
 2. Confirm that the tag matches the draft's name, such as `26.10.0`. Confirm that the target is `main`.
 3. Optional: Edit the release notes.
 4. Click **Publish release**. GitHub creates the tag.
-5. On the **Actions** tab, open the `Release Docker` run for the tag. Confirm that it passes and that [Docker Hub](https://hub.docker.com/r/drevops/docker-wait-for-dependencies/tags) and [GHCR](https://github.com/drevops/docker-wait-for-dependencies/pkgs/container/docker-wait-for-dependencies) list the new tag.
+5. On the **Actions** tab, open the `Release Docker` run for the tag. The run waits for approval: click **Review deployments**, select `release` and click **Approve and deploy**. Confirm that the run passes and that [Docker Hub](https://hub.docker.com/r/drevops/docker-wait-for-dependencies/tags) and [GHCR](https://github.com/drevops/docker-wait-for-dependencies/pkgs/container/docker-wait-for-dependencies) list the new tag.
 6. Verify the image attestation in each registry:
 
    ```bash

@@ -2,7 +2,7 @@
   "name": "@drevops/docker-wait-for-dependencies",
   "version": "1.0.0",
   "scripts": {
-    "lint": "shellcheck entrypoint.sh tests/*.bats tests/*.bash && shfmt -i 2 -ci -s -d entrypoint.sh tests/*.bats tests/*.bash && docker run --rm -i hadolint/hadolint < Dockerfile",
+    "lint": "shellcheck entrypoint.sh tests/*.bats tests/*.bash && shfmt -i 2 -ci -s -d entrypoint.sh tests/*.bats tests/*.bash && docker run --rm -i hadolint/hadolint:v2.15.1@sha256:32dac94127fd60b7b7e3fbfc65e1383b9b5e25c9bfd7b8536de7a539fe68a12d < Dockerfile",
     "lint-fix": "shfmt -i 2 -ci -s -w entrypoint.sh tests/*.bats tests/*.bash",
     "test-coverage": "kcov --include-pattern=.sh,.bash --bash-parse-files-in-dir=. --exclude-pattern=vendor,node_modules,.coverage-html,tests .coverage-html bats tests/unit.bats",
     "test-unit": "bats --tap --verbose-run tests/unit.bats",

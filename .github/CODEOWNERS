@@ -1,0 +1,3 @@
+# Workflows and repository settings hold the release and CI controls, so a
+# change to them requests the owner's review.
+/.github/ @AlexSkrypnyk
