@@ -517,3 +517,13 @@ load _loader
   assert_failure
   assert_equal "${status}" 1
 }
+
+@test "wait_tcp: passes a host that starts with a dash to nc as an operand" {
+  mock_nc=$(mock_command nc)
+  mock_set_status "${mock_nc}" 0
+
+  run wait_tcp "-w" 80
+
+  assert_success
+  assert_equal "$(mock_get_call_args "${mock_nc}" 1)" "-z -- -w 80"
+}

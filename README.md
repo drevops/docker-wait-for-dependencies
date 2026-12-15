@@ -44,7 +44,12 @@
 
 ## Installation
 
-The image is published on [Docker Hub](https://hub.docker.com/r/drevops/docker-wait-for-dependencies), so there's nothing to install: reference it from a Compose file, as shown in [Usage](#usage).
+There's nothing to install: reference the image from a Compose file, as shown in [Usage](#usage). The image is published to 2 registries:
+
+- `drevops/docker-wait-for-dependencies` on [Docker Hub](https://hub.docker.com/r/drevops/docker-wait-for-dependencies)
+- `ghcr.io/drevops/docker-wait-for-dependencies` on [GitHub Container Registry](https://github.com/drevops/docker-wait-for-dependencies/pkgs/container/docker-wait-for-dependencies), for `canary` and every release after `26.12.1`
+
+Both registries carry these tags, with the same digests:
 
 | Tag          | Points to                                         |
 |--------------|---------------------------------------------------|

@@ -107,7 +107,7 @@ wait_tcp() {
   local host="${1}"
   local port="${2}"
 
-  wait_probe tcp "${host}:${port}" nc -z "${host}" "${port}"
+  wait_probe tcp "${host}:${port}" nc -z -- "${host}" "${port}"
 }
 
 wait_cmd() {
