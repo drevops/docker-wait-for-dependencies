@@ -10,9 +10,14 @@ The `Draft release notes` workflow runs on every push to `main`. It keeps a draf
 
 Publishing a release creates its tag, and the tag starts `Release Docker`. Before it builds anything, `Release Docker` checks the tag. It stops when the tag isn't 3 numbers with an optional suffix, such as `26.10.0` or `26.10.0-rc.1`, or when the tagged commit isn't on `main`.
 
-`Release Docker` builds the image for `linux/amd64` and `linux/arm64`. It pushes the image to Docker Hub as `drevops/docker-wait-for-dependencies`, tagged with the version and `latest`. Each image carries provenance metadata, an SBOM and a signed build provenance attestation. [`SECURITY.md`](SECURITY.md#verify-a-docker-image) shows how to verify it.
+`Release Docker` builds the image for `linux/amd64` and `linux/arm64`. It pushes that 1 build to 2 registries, tagged with the version and `latest`:
 
-Separately, every push to `main` that passes the `Test` workflow pushes the `canary` image.
+- `drevops/docker-wait-for-dependencies` on Docker Hub
+- `ghcr.io/drevops/docker-wait-for-dependencies` on GitHub Container Registry (GHCR)
+
+Both copies share 1 digest. Each image carries provenance metadata, an SBOM and a signed build provenance attestation, stored in its registry. [`SECURITY.md`](SECURITY.md#verify-a-docker-image) shows how to verify it.
+
+Separately, every push to `main` that passes the `Test` workflow pushes the `canary` image to both registries.
 
 To add the Docker Hub secrets that `Release Docker` and the canary push sign in with:
 
@@ -20,7 +25,14 @@ To add the Docker Hub secrets that `Release Docker` and the canary push sign in 
 2. On the **Secrets** tab, add a `DOCKER_USER` secret with your Docker Hub username.
 3. Add a `DOCKER_PASS` secret with a Docker Hub access token. Use an access token, not the account password.
 
-To publish to another image name, set the `DOCKER_IMAGE` repository variable on the **Variables** tab of the same page. Use that name, without a `docker.io/` or `index.docker.io/` prefix, in place of `drevops/docker-wait-for-dependencies` in the checks in [Release a version](#release-a-version).
+To publish to another Docker Hub image name, set the `DOCKER_IMAGE` repository variable on the **Variables** tab of the same page. Use that name, without a `docker.io/` or `index.docker.io/` prefix, in place of `drevops/docker-wait-for-dependencies` in the Docker Hub checks in [Release a version](#release-a-version).
+
+`Release Docker` and the canary push sign in to GHCR with the workflow's `GITHUB_TOKEN`, so GHCR needs no secret. `GITHUB_TOKEN` can push only to packages of the repository owner, so the GHCR image name is always `ghcr.io/<owner>/<repository>` in lowercase. A new organization package can start out private, and anonymous pulls of a private package fail. After the first push to GHCR, make the package public:
+
+1. Open the `docker-wait-for-dependencies` package on the organization's [**Packages**](https://github.com/orgs/drevops/packages) page.
+2. Click **Package settings**.
+3. Under **Danger Zone**, click **Change visibility**, select **Public** and confirm.
+4. Confirm that the package page lists `drevops/docker-wait-for-dependencies` as its repository.
 
 ## Release a version
 
@@ -32,14 +44,22 @@ To release a version:
 2. Confirm that the tag matches the draft's name, such as `26.10.0`. Confirm that the target is `main`.
 3. Optional: Edit the release notes.
 4. Click **Publish release**. GitHub creates the tag.
-5. On the **Actions** tab, open the `Release Docker` run for the tag. Confirm that it passes and that [Docker Hub](https://hub.docker.com/r/drevops/docker-wait-for-dependencies/tags) lists the new tag.
-6. Verify the image attestation:
+5. On the **Actions** tab, open the `Release Docker` run for the tag. Confirm that it passes and that [Docker Hub](https://hub.docker.com/r/drevops/docker-wait-for-dependencies/tags) and [GHCR](https://github.com/drevops/docker-wait-for-dependencies/pkgs/container/docker-wait-for-dependencies) list the new tag.
+6. Verify the image attestation in each registry:
 
    ```bash
    gh attestation verify oci://index.docker.io/drevops/docker-wait-for-dependencies:TAG --repo drevops/docker-wait-for-dependencies
+   gh attestation verify oci://ghcr.io/drevops/docker-wait-for-dependencies:TAG --repo drevops/docker-wait-for-dependencies
    ```
 
-   Replace `TAG` with the new version.
+   Replace `TAG` with the new version, here and in the next step.
+7. Confirm that the GHCR image pulls on both architectures without signing in:
+
+   ```bash
+   docker logout ghcr.io
+   docker pull --platform linux/amd64 ghcr.io/drevops/docker-wait-for-dependencies:TAG
+   docker pull --platform linux/arm64 ghcr.io/drevops/docker-wait-for-dependencies:TAG
+   ```
 
 ## Change the release process
 

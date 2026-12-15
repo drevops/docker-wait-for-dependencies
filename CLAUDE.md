@@ -82,9 +82,11 @@ wait-for-dependencies:
 `RELEASING.md` describes how to release the project. When asked to release a version, follow it. Update it in the same change as any release workflow.
 
 - `draft-release-notes.yml` drafts the next release on every push to `main`; the `RELEASE_VERSION_SCHEME` repository variable is `calver`, so drafts are named `YY.M.N`, where `N` is 1 more than the highest patch tagged this month, or `0`
-- `release-docker.yml` runs on a bare version tag (`26.10.0` or `26.10.0-rc.1`) and stops unless the tagged commit is on `main`. It builds and pushes the image for `linux/amd64` and `linux/arm64` with `provenance: mode=max` and an SBOM, then signs a build provenance attestation for the pushed digest
-- `test.yml` pushes the `canary` image after tests pass on `main`
-- The `DOCKER_IMAGE` repository variable overrides the image name for both the release and the canary push; it defaults to `drevops/docker-wait-for-dependencies`
+- `release-docker.yml` runs on a bare version tag (`26.10.0` or `26.10.0-rc.1`) and stops unless the tagged commit is on `main`. It builds the image for `linux/amd64` and `linux/arm64` with `provenance: mode=max` and an SBOM, and pushes it to Docker Hub and GHCR under 1 digest. It then signs a build provenance attestation for that digest in each registry
+- `test.yml` pushes the `canary` image to Docker Hub and GHCR after tests pass on `main`
+- Both jobs sign in to GHCR with `GITHUB_TOKEN` through a job-level `packages: write` permission, so GHCR needs no secret
+- The `DOCKER_IMAGE` repository variable overrides the Docker Hub image name for both the release and the canary push; it defaults to `drevops/docker-wait-for-dependencies`
+- The GHCR image name is always `ghcr.io/<owner>/<repository>` in lowercase, because `GITHUB_TOKEN` can push only to packages of the repository owner
 - Versioning follows CalVer `YY.M.patch`, for example `26.10.0`
 - The `tags` repository ruleset blocks creating, updating and deleting tags for everyone except the maintain and admin roles, so only they can publish a release
 
@@ -116,4 +118,4 @@ When asked to configure the project's GitHub repository (settings, labels, secur
 curl -fsSL https://getscaffold.dev/install.sh | bash -s -- github
 ```
 
-It needs GitHub CLI (`gh`) and a token in `SCAFFOLD_GITHUB_TOKEN`; it never uses the logged-in `gh` account. Add `--dry-run` to print the changes without making them. Keep release immutability on: the image and its attestation go to Docker Hub, and the GitHub release carries no assets.
+It needs GitHub CLI (`gh`) and a token in `SCAFFOLD_GITHUB_TOKEN`; it never uses the logged-in `gh` account. Add `--dry-run` to print the changes without making them. Keep release immutability on: the image and its attestations go to Docker Hub and GHCR, and the GitHub release carries no assets.
