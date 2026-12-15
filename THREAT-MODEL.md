@@ -58,10 +58,11 @@ What ships: `Dockerfile` and `entrypoint.sh`. Tests (`tests/`), lint config, `pa
 ### S3 CI and release pipelines
 - paths: `.github/workflows/*.yml`, `.github/release-drafter.yml`, `renovate.json`, `.npmrc`, `package.json`, `package-lock.json`
 - reached by: P1 (pull request workflows), P4 (pushes to `main`, tags, variables)
-- input: pull request code and workflow files, tag names, repository variables, dependency versions.
+- input: pull request code and workflow files, tag names, repository variables, dependency versions, the kcov source that the `test` job builds with `sudo`.
 - invariants:
   - I7 Every workflow starts from `permissions: {}` and each job grants only what it uses. Enforced: `.github/workflows/*.yml` top-level and job `permissions`.
-  - I8 `packages: write`, the Docker Hub login and the GHCR login exist only in `push-canary-to-registry` (push to `main`, after `test`) and `push-release-to-registry` (version tags); never in a job that runs on `pull_request`. Enforced: `.github/workflows/test.yml` `push-canary-to-registry` `if`, `.github/workflows/release-docker.yml` `on.push.tags`.
+  - I8 `packages: write`, the Docker Hub login and the GHCR login exist only in `push-canary-to-registry` (push to `main`, after `test`) and `push-release-to-registry` (version tags); never in a job that runs on `pull_request`. Enforced: `.github/workflows/test.yml` `push-canary-to-registry` `if`, `.github/workflows/release-docker.yml` `on.push.tags`, `environment: publish` on both jobs. The `publish` environment's deployment rules (a branch rule for `main` and a tag rule for `*.*.*`) and the absence of repository-level `DOCKER_USER` and `DOCKER_PASS` secrets are GitHub settings outside the repository (needs validation).
+  - I14 The `test` job builds kcov only from the commit SHA in `KCOV_COMMIT`, never from a tag name. Enforced: `.github/workflows/test.yml` step `Install Kcov`; Renovate updates `KCOV_VERSION` and `KCOV_COMMIT` together through a `customManagers` regex in `renovate.json`.
   - I9 A release runs only for a tag matching `^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$` whose commit is an ancestor of the default branch. Enforced: `.github/workflows/release-docker.yml` step `Check release tag`.
   - I10 The GHCR image name comes only from `GITHUB_REPOSITORY`, lowercased; the Docker Hub name comes from the `DOCKER_IMAGE` variable or the default. Enforced: `.github/workflows/release-docker.yml` step `Set image names`, `.github/workflows/test.yml` step `Set GHCR image name`.
   - I11 Every action is pinned to a commit SHA, and every `actions/checkout` sets `persist-credentials: false`. Enforced: `.github/workflows/*.yml` `uses:` lines.
