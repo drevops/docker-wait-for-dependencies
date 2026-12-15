@@ -57,7 +57,7 @@ Unit tests cover `is_host_port()` validation, `run_probe()` exit statuses, probe
 - The `test` job in `test.yml` runs on a bare `ubuntu-latest` runner. It lints with `luizm/action-sh-checker` (ShellCheck and shfmt) and `hadolint/hadolint-action` instead of `npm run lint`, then runs the same `npm run test-coverage` and `npm run test-functional` scripts listed above
 - The `SHFMT_OPTS` passed to `luizm/action-sh-checker` must match the `shfmt` flags in the `lint` and `lint-fix` scripts in `package.json`, so CI and `npm run lint` check formatting the same way
 - It installs Node.js 24 with `actions/setup-node` and builds kcov from source outside the workspace, since no action installs kcov
-- `KCOV_VERSION` sits in the kcov step's `env` under a `# renovate:` comment, so Renovate bumps it through the `customManagers:githubActionsVersions` preset
+- The kcov step fetches the commit in `KCOV_COMMIT`, not the tag in `KCOV_VERSION`, because a tag can be moved. A `customManagers` regex in `renovate.json` updates both values together through the `github-tags` datasource, so keep `KCOV_COMMIT` on the line right after `KCOV_VERSION`
 - The `main` ruleset requires the `test` check, which is the job id; don't rename the job or give it a `name:` key without updating the ruleset in the same change
 - Every workflow starts from `permissions: {}` and grants each job only what it needs; give any new job its own `permissions` block
 - Every action is pinned to a commit SHA and every `actions/checkout` step sets `persist-credentials: false`

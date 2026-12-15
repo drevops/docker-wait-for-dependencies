@@ -53,14 +53,18 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y binutils-dev build-essential cmake git libcurl4-openssl-dev libdw-dev libiberty-dev libssl-dev python3 zlib1g-dev
-          git clone --depth 1 --branch "v${KCOV_VERSION}" https://github.com/SimonKagstrom/kcov.git
+          git init kcov
+          git -C kcov fetch --depth 1 https://github.com/SimonKagstrom/kcov.git "${KCOV_COMMIT}"
+          git -C kcov checkout --detach FETCH_HEAD
           cmake -S kcov -B kcov/build
           cmake --build kcov/build --parallel "$(nproc)"
           sudo cmake --install kcov/build
           kcov --version
         env:
-          # renovate: datasource=github-releases depName=SimonKagstrom/kcov extractVersion=^v(?<version>.+)$
-          KCOV_VERSION: 43
+          # A tag can be moved, so the build uses the commit. Renovate updates
+          # both values together.
+          KCOV_VERSION: v43
+          KCOV_COMMIT: a39874f938ce13f7a65f253120d1ec946b349ffe
 
       - name: Run unit tests with code coverage
         run: npm run test-coverage
