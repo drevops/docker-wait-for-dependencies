@@ -104,6 +104,8 @@ jobs:
     needs:
       - test
 
+    environment: publish
+
     permissions:
       contents: read
       packages: write # Push the image to GHCR.

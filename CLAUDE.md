@@ -85,6 +85,7 @@ wait-for-dependencies:
 - `release-docker.yml` runs on a bare version tag (`26.10.0` or `26.10.0-rc.1`) and stops unless the tagged commit is on `main`. It builds the image for `linux/amd64` and `linux/arm64` with `provenance: mode=max` and an SBOM, and pushes it to Docker Hub and GHCR under 1 digest. It then signs a build provenance attestation for that digest in each registry
 - `test.yml` pushes the `canary` image to Docker Hub and GHCR after tests pass on `main`
 - Both jobs sign in to GHCR with `GITHUB_TOKEN` through a job-level `packages: write` permission, so GHCR needs no secret
+- Both jobs run in the `publish` environment, which holds `DOCKER_USER` and `DOCKER_PASS` and deploys only from `main` and `*.*.*` tags. Give any new job that pushes an image the same `environment:`
 - The `DOCKER_IMAGE` repository variable overrides the Docker Hub image name for both the release and the canary push; it defaults to `drevops/docker-wait-for-dependencies`
 - The GHCR image name is always `ghcr.io/<owner>/<repository>` in lowercase, because `GITHUB_TOKEN` can push only to packages of the repository owner
 - Versioning follows CalVer `YY.M.patch`, for example `26.10.0`

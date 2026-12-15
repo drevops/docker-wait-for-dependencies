@@ -19,13 +19,15 @@ Both copies share 1 digest. Each image carries provenance metadata, an SBOM and 
 
 Separately, every push to `main` that passes the `Test` workflow pushes the `canary` image to both registries.
 
-To add the Docker Hub secrets that `Release Docker` and the canary push sign in with:
+`Release Docker` and the canary push run in the `publish` environment and sign in to Docker Hub with its secrets. The environment's deployment rules keep those secrets from workflows on other branches. To set up the `publish` environment:
 
-1. In the repository, open **Settings > Secrets and variables > Actions**.
-2. On the **Secrets** tab, add a `DOCKER_USER` secret with your Docker Hub username.
-3. Add a `DOCKER_PASS` secret with a Docker Hub access token. Use an access token, not the account password.
+1. In the repository, open **Settings > Environments** and click **New environment**. Name it `publish` and click **Configure environment**.
+2. Under **Deployment branches and tags**, select **Selected branches and tags**. Add a branch rule for `main` and a tag rule for `*.*.*`.
+3. Under **Environment secrets**, add a `DOCKER_USER` secret with your Docker Hub username.
+4. Add a `DOCKER_PASS` secret with a Docker Hub access token. Use an access token, not the account password.
+5. Open **Settings > Secrets and variables > Actions**. On the **Secrets** tab, delete any repository secrets named `DOCKER_USER` or `DOCKER_PASS`, because every branch can read a repository secret.
 
-To publish to another Docker Hub image name, set the `DOCKER_IMAGE` repository variable on the **Variables** tab of the same page. Use that name, without a `docker.io/` or `index.docker.io/` prefix, in place of `drevops/docker-wait-for-dependencies` in the Docker Hub checks in [Release a version](#release-a-version).
+To publish to another Docker Hub image name, set the `DOCKER_IMAGE` repository variable on the **Variables** tab of **Settings > Secrets and variables > Actions**. Use that name, without a `docker.io/` or `index.docker.io/` prefix, in place of `drevops/docker-wait-for-dependencies` in the Docker Hub checks in [Release a version](#release-a-version).
 
 `Release Docker` and the canary push sign in to GHCR with the workflow's `GITHUB_TOKEN`, so GHCR needs no secret. `GITHUB_TOKEN` can push only to packages of the repository owner, so the GHCR image name is always `ghcr.io/<owner>/<repository>` in lowercase. A new organization package can start out private, and anonymous pulls of a private package fail. After the first push to GHCR, make the package public:
 
