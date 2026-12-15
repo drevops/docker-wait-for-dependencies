@@ -48,8 +48,14 @@ To release a version:
 6. Verify the image attestation in each registry:
 
    ```bash
-   gh attestation verify oci://index.docker.io/drevops/docker-wait-for-dependencies:TAG --repo drevops/docker-wait-for-dependencies
-   gh attestation verify oci://ghcr.io/drevops/docker-wait-for-dependencies:TAG --repo drevops/docker-wait-for-dependencies
+   gh attestation verify oci://index.docker.io/drevops/docker-wait-for-dependencies:TAG \
+     --repo drevops/docker-wait-for-dependencies \
+     --signer-workflow drevops/docker-wait-for-dependencies/.github/workflows/release-docker.yml \
+     --source-ref refs/tags/TAG
+   gh attestation verify oci://ghcr.io/drevops/docker-wait-for-dependencies:TAG \
+     --repo drevops/docker-wait-for-dependencies \
+     --signer-workflow drevops/docker-wait-for-dependencies/.github/workflows/release-docker.yml \
+     --source-ref refs/tags/TAG
    ```
 
    Replace `TAG` with the new version, here and in the next step.
