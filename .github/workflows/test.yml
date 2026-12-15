@@ -56,6 +56,8 @@ jobs:
           git init kcov
           git -C kcov fetch --depth 1 https://github.com/SimonKagstrom/kcov.git "${KCOV_COMMIT}"
           git -C kcov checkout --detach FETCH_HEAD
+          # The kcov build reads its version from 'git describe --tags'.
+          git -C kcov tag "${KCOV_VERSION}"
           cmake -S kcov -B kcov/build
           cmake --build kcov/build --parallel "$(nproc)"
           sudo cmake --install kcov/build
